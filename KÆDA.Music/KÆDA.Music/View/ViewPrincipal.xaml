@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="KÆDA.Music.View.ViewPrincipal"
+             Title="">
+    <Grid
+        RowDefinitions="AUTO,*,120"
+        ColumnDefinitions="*"
+        Margin="2">
+        
+        <!--Barra de navegacion-->
+        <Grid
+            Grid.Row="0"
+            Grid.Column="0"
+            Margin="5"
+            RowDefinitions="*,*"
+            ColumnDefinitions="*,*,*,*,62.5">
+            
+            <Button
+                Grid.Row="0"
+                Grid.Column="0"
+                Text="Ajustes"
+                Margin="5"/>
+
+            <Button
+                Grid.Row="0"
+                Grid.Column="1"
+                Text="Listas"
+                Margin="5"/>
+
+            <Button
+                Grid.Row="0"
+                Grid.Column="2"
+                Text="Canciones"
+                Margin="5"/>
+
+            <Button
+                Grid.Row="0"
+                Grid.Column="3"
+                Text="Buscador"
+                Margin="5"/>
+
+            <Button
+                Grid.Row="0"
+                Grid.Column="4"
+                Text="lupa"
+                Margin="5"/>
+
+        </Grid>
+
+        <!--Contenido principal-->
+        <Grid
+            Grid.Row="1"
+            Grid.Column="0"
+            RowDefinitions="AUTO,100,*"
+            ColumnDefinitions="*">
+
+            <Grid
+                Grid.Row="0"
+                Grid.Column="0"
+                Margin="2"
+                RowDefinitions="AUTO"
+                ColumnDefinitions="*,AUTO">
+
+                <Label
+                    Text=" 57 Canciones"
+                    HorizontalOptions="Start"
+                    Margin="5"/>
+
+                <Button
+                    Text="Ordenar"
+                    HorizontalOptions="End"/>
+
+            </Grid>
+
+            <Grid
+                Grid.Row="1"
+                Grid.Column="0"
+                RowDefinitions="*"
+                ColumnDefinitions="*,*">
+
+                <Button
+                    Text="Aleatorio"
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Margin="5,5,15,5"/>
+
+                <Button
+                    Text="Reproducir"
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    Margin="5,5,15,5"/>
+
+            </Grid>
+
+            <CollectionView
+                Grid.Row="2"
+                Grid.Column="0">
+                 
+            </CollectionView>
+
+        </Grid>
+        
+        <!--Reproductor inferior-->
+        <Grid
+            Grid.Row="2"
+            Grid.Column="0"
+            RowDefinitions="60,60"
+            ColumnDefinitions="*,*,*,*">
+
+            <Image
+                Margin="5"
+                Grid.Row="0"
+                Grid.RowSpan="2"
+                Grid.Column="0"/>
+
+            <Label
+                Text="Nombre de la cancion"
+                Grid.Row="0"
+                Grid.Column="1"/>
+
+            <Label
+                Text="Nombre de autor o procedencia"
+                Grid.Row="1"
+                Grid.Column="1"/>
+
+            <Button
+                Text="Pausa/Repreducir"
+                Grid.Row="0"
+                Grid.RowSpan="2"
+                Grid.Column="2"/>
+
+            <Button
+                Text="Cola de reproduccion"
+                Grid.Row="0"
+                Grid.RowSpan="2"
+                Grid.Column="3"/>
+
+        </Grid>
+
+    </Grid>
+</ContentPage>

@@ -1,0 +1,41 @@
+Kaeda.music
+
+
+ViewPrincipal (ContentPage)
+│
+└── Grid (Contenedor principal)
+    │
+    ├── Grid (Filas principales)
+    │   │
+    │   ├── 1. Barra de navegación
+    │   │   └── HorizontalStackLayout
+    │   │       ├── Botón Ajustes
+    │   │       ├── Botón Listas
+    │   │       ├── Botón Canciones
+    │   │       ├── Botón Buscador
+    │   │       └── Botón Lupa
+    │   │
+    │   ├── 2. Contenido principal
+    │   │   └── Grid
+    │   │       ├── Encabezado de biblioteca
+    │   │       │   ├── Cantidad de canciones
+    │   │       │   ├── Botón Ordenar
+    │   │       │   ├── Botón Aleatorio
+    │   │       │   └── Botón Reproducir
+    │   │       │
+    │   │       └── CollectionView
+    │   │           └── DataTemplate (Canción)
+    │   │               ├── Imagen
+    │   │               ├── Nombre
+    │   │               ├── Artista
+    │   │               ├── Fecha de incorporación
+    │   │               └── Opciones
+    │   │
+    │   └── 3. Reproductor inferior
+    │       └── HorizontalStackLayout
+    │           ├── Imagen
+    │           ├── Información de canción
+    │           ├── Botón reproducir/pausar
+    │           └── Botón cola de reproducción
+    │
+    └── (Elementos auxiliares / menús)
