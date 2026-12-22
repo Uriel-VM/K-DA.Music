@@ -1,6 +1,5 @@
 Kaeda.music
 
-
 ViewPrincipal (ContentPage)
 │
 └── Grid (Contenedor principal)

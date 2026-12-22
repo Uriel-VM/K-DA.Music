@@ -13,7 +13,7 @@
             Grid.Row="0"
             Grid.Column="0"
             Margin="5"
-            RowDefinitions="*,*"
+            RowDefinitions="*"
             ColumnDefinitions="*,*,*,*,62.5">
             
             <Button
@@ -63,14 +63,27 @@
                 ColumnDefinitions="*,AUTO">
 
                 <Label
-                    Text=" 57 Canciones"
+                    Text="{Binding CantidadCanciones, StringFormat='{0} Canciones'}"
                     HorizontalOptions="Start"
-                    Margin="5"/>
+                    Margin="5"
+                    TextColor="White"
+                    Grid.Row="0"
+                    Grid.Column="0"/>
 
-                <Button
-                    Text="Ordenar"
-                    HorizontalOptions="End"/>
+                <HorizontalStackLayout
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    Spacing="5">
 
+                    <Button
+                        Text="Agregar carpeta"
+                        Command="{Binding AgregarCarpetaCommand}"/>
+
+                    <Button
+                        Text="Ordenar"/>
+
+                </HorizontalStackLayout>
+                
             </Grid>
 
             <Grid
@@ -95,7 +108,41 @@
 
             <CollectionView
                 Grid.Row="2"
-                Grid.Column="0">
+                Grid.Column="0"
+                ItemsSource="{Binding Canciones}"
+                SelectionMode="Single"
+                SelectedItem="{Binding CancionSeleccionada, Mode=TwoWay}">
+
+                <CollectionView.ItemTemplate>
+
+                    <DataTemplate>
+
+                        <Grid
+                            Padding="12,8"
+                            RowDefinitions="*"
+                            ColumnDefinitions="*,*">
+
+                            <Label
+                                Text="{Binding Nombre}"
+                                Grid.Row="0"
+                                Grid.Column="0"
+                                VerticalOptions="Center"
+                                FontSize="16"/>
+
+                            <Label
+                                Text="{Binding Artista}"
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                VerticalOptions="Center"
+                                HorizontalOptions="End"
+                                FontSize="14"
+                                TextColor="Gray"/>
+
+                        </Grid>
+                        
+                    </DataTemplate>
+                    
+                </CollectionView.ItemTemplate>
                  
             </CollectionView>
 
@@ -112,17 +159,26 @@
                 Margin="5"
                 Grid.Row="0"
                 Grid.RowSpan="2"
-                Grid.Column="0"/>
+                Grid.Column="0"
+                Source="{Binding CancionSeleccionada.RutaPortada}"
+                Aspect="AspectFit"/>
 
             <Label
-                Text="Nombre de la cancion"
+                Text="{Binding CancionSeleccionada.Nombre, TargetNullValue=
+                'Ninguna canción seleccionada'}"
+                
                 Grid.Row="0"
-                Grid.Column="1"/>
+                Grid.Column="1"
+                VerticalOptions="End"/>
 
             <Label
-                Text="Nombre de autor o procedencia"
+                Text="{Binding CancionSeleccionada.Artista, TargetNullValue=
+                'Selecciona una canción'}"
+                
                 Grid.Row="1"
-                Grid.Column="1"/>
+                Grid.Column="1"
+                VerticalOptions="Start"
+                TextColor="Gray"/>
 
             <Button
                 Text="Pausa/Repreducir"
@@ -139,4 +195,5 @@
         </Grid>
 
     </Grid>
+    
 </ContentPage>
