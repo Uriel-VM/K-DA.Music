@@ -3,6 +3,7 @@ using KÆDA.Music.Services;
 using KÆDA.Music.View;
 using KÆDA.Music.ViewModels;
 using Microsoft.Extensions.Logging;
+using Plugin.Maui.Audio;
 
 namespace KÆDA.Music
 {
@@ -10,6 +11,7 @@ namespace KÆDA.Music
     {
         public static MauiApp CreateMauiApp()
         {
+
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
@@ -23,11 +25,14 @@ namespace KÆDA.Music
 #if DEBUG
     		builder.Logging.AddDebug();
 #endif
+            builder.AddAudio();
+
             builder.Services.AddSingleton<BibliotecaService>();
             builder.Services.AddSingleton<SelectorCarpetaService>();
             builder.Services.AddSingleton<MainViewModel>();
-
+            builder.Services.AddSingleton<ReproductorService>();
             builder.Services.AddSingleton<ViewPrincipal>();
+
 
             return builder.Build();
         }

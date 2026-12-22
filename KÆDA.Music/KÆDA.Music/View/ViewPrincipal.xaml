@@ -120,19 +120,31 @@
                         <Grid
                             Padding="12,8"
                             RowDefinitions="*"
-                            ColumnDefinitions="*,*">
+                            ColumnDefinitions="*,*,*">
 
+                            
                             <Label
                                 Text="{Binding Nombre}"
                                 Grid.Row="0"
                                 Grid.Column="0"
-                                VerticalOptions="Center"
+                                VerticalOptions="End"
                                 FontSize="16"/>
+
+                            <Image
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                Source="{Binding RutaPortada}"
+                                WidthRequest="40"
+                                HeightRequest="40"
+                                Aspect="AspectFill"
+                                VerticalOptions="End"
+                                HorizontalOptions="End"/>
+
 
                             <Label
                                 Text="{Binding Artista}"
                                 Grid.Row="0"
-                                Grid.Column="1"
+                                Grid.Column="2"
                                 VerticalOptions="Center"
                                 HorizontalOptions="End"
                                 FontSize="14"
@@ -184,7 +196,8 @@
                 Text="Pausa/Repreducir"
                 Grid.Row="0"
                 Grid.RowSpan="2"
-                Grid.Column="2"/>
+                Grid.Column="2"
+                Command="{Binding AlternarReproduccionCommand}"/>
 
             <Button
                 Text="Cola de reproduccion"
