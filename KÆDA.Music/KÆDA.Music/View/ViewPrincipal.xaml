@@ -121,8 +121,15 @@
                             Padding="12,8"
                             RowDefinitions="*"
                             ColumnDefinitions="*,*,*">
+ 
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    NumberOfTapsRequired="2"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ReproducirCancionCommand}"
+                                    CommandParameter="{Binding .}"/>
+                                
+                            </Grid.GestureRecognizers>
 
-                            
                             <Label
                                 Text="{Binding Nombre}"
                                 Grid.Row="0"
@@ -165,45 +172,69 @@
             Grid.Row="2"
             Grid.Column="0"
             RowDefinitions="60,60"
-            ColumnDefinitions="*,*,*,*">
+            ColumnDefinitions="110,*,AUTO,AUTO"
+            Padding="5"
+            ColumnSpacing="10">
 
             <Image
                 Margin="5"
                 Grid.Row="0"
                 Grid.RowSpan="2"
                 Grid.Column="0"
-                Source="{Binding CancionSeleccionada.RutaPortada}"
+                Source="{Binding CancionActual.RutaPortada}"
                 Aspect="AspectFit"/>
-
-            <Label
-                Text="{Binding CancionSeleccionada.Nombre, TargetNullValue=
-                'Ninguna canción seleccionada'}"
-                
+            
+            <VerticalStackLayout
                 Grid.Row="0"
                 Grid.Column="1"
-                VerticalOptions="End"/>
+                Spacing="2">
 
-            <Label
-                Text="{Binding CancionSeleccionada.Artista, TargetNullValue=
-                'Selecciona una canción'}"
-                
+                <Label
+                    Text="{Binding CancionActual.Nombre, TargetNullValue=
+                    'Ninguna canción seleccionada'}"
+                    
+                    VerticalOptions="End"
+                    LineBreakMode="TailTruncation"
+                    FontSize="16"/>
+
+                <Label
+                    Text="{Binding CancionActual.Artista, TargetNullValue=
+                    'Selecciona una canción'}"
+                    
+                    VerticalOptions="Start"
+                    TextColor="Gray"
+                    FontSize="13"
+                    LineBreakMode="WordWrap"/>
+
+            </VerticalStackLayout>
+
+            <Slider
                 Grid.Row="1"
                 Grid.Column="1"
-                VerticalOptions="Start"
-                TextColor="Gray"/>
+                Minimum="0"
+                Maximum="{Binding Duracion}"
+                Value="{Binding Progreso,
+                Mode=TwoWay}"
+                
+                Margin="0,0,5,5"
+                x:Name="BarraProgreso"
+                DragStarted="BarraProgreso_DragStarted"
+                DragCompleted="BarraProgreso_DragCompleted"/>
 
             <Button
                 Text="Pausa/Repreducir"
                 Grid.Row="0"
                 Grid.RowSpan="2"
                 Grid.Column="2"
-                Command="{Binding AlternarReproduccionCommand}"/>
+                Command="{Binding AlternarReproduccionCommand}"
+                WidthRequest="140"/>
 
             <Button
                 Text="Cola de reproduccion"
                 Grid.Row="0"
                 Grid.RowSpan="2"
-                Grid.Column="3"/>
+                Grid.Column="3"
+                WidthRequest="140"/>
 
         </Grid>
 

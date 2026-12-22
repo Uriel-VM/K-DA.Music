@@ -49,6 +49,14 @@ namespace KÆDA.Music.Services
             reproductor?.Play();
         }
 
+        public void Buscar(double posicion)
+        {
+            if (reproductor is null)
+                return;
+
+            reproductor.Seek(posicion);
+        }
+
         public void Detener()
         {
             if (reproductor is null)

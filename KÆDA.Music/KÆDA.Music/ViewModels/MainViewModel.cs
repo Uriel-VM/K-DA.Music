@@ -10,6 +10,16 @@ namespace KÆDA.Music.ViewModels
 
     public partial class MainViewModel : ObservableObject
     {
+
+        [ObservableProperty]
+        private double progreso;
+
+        [ObservableProperty]
+        private double duracion;
+
+        [ObservableProperty]
+        private Cancion? cancionActual;
+
         [ObservableProperty]
         private Cancion? cancionSeleccionada;
 
@@ -22,6 +32,7 @@ namespace KÆDA.Music.ViewModels
         public ObservableCollection<Cancion> Canciones { get; } = new();
         public ObservableCollection<CarpetaMusical> Carpetas { get; } = new();
 
+        private readonly IDispatcherTimer temporizadorProgreso;
         private readonly BibliotecaService bibliotecaService;
         private readonly SelectorCarpetaService selectorCarpetaService;
         private readonly ReproductorService reproductorService;
@@ -39,6 +50,20 @@ namespace KÆDA.Music.ViewModels
 
             AgregarCarpetaCommand = new Command(async () =>
                 await AgregarCarpetaAsync());
+
+            temporizadorProgreso = Application.Current!.Dispatcher.CreateTimer();
+            temporizadorProgreso.Interval = TimeSpan.FromMilliseconds(500);
+            temporizadorProgreso.IsRepeating = true;
+            temporizadorProgreso.Tick += (s, e) =>
+            
+            {
+
+                if (EstaReproduciendo && !EstaArrastrandoProgreso)
+                {
+                    Progreso = reproductorService.Posicion;
+                    Duracion = reproductorService.Duracion;
+                }
+            };
         }
 
         public async Task ActualizarBibliotecaAsync()
@@ -73,6 +98,19 @@ namespace KÆDA.Music.ViewModels
             await ActualizarBibliotecaAsync();
         }
 
+        public void IniciarBusqueda()
+{
+    EstaArrastrandoProgreso = true;
+}
+
+public void FinalizarBusqueda(double posicion)
+{
+    reproductorService.Buscar(posicion);
+
+    Progreso = posicion;
+    EstaArrastrandoProgreso = false;
+}
+
 
         [RelayCommand]
         private async Task ReproducirAsync()
@@ -86,6 +124,8 @@ namespace KÆDA.Music.ViewModels
 
                 rutaCancionEnReproduccion = CancionSeleccionada.RutaArchivo;
 
+                CancionActual = CancionSeleccionada;
+
                 EstaReproduciendo = true;
                 EstadoReproduccion = "Reproduciendo";
 
@@ -95,6 +135,13 @@ namespace KÆDA.Music.ViewModels
                 EstadoReproduccion = "Error al reproducir";
                 System.Diagnostics.Debug.WriteLine(ex.Message);
             }
+
+            CancionActual = CancionSeleccionada;
+
+            Duracion = reproductorService.Duracion;
+            Progreso = 0;
+
+            temporizadorProgreso.Start();
         }
 
         [RelayCommand]
@@ -119,6 +166,10 @@ namespace KÆDA.Music.ViewModels
         private void Detener()
         {
             reproductorService.Detener();
+
+            temporizadorProgreso.Stop();
+            Progreso = 0;
+            Duracion = 0;
 
             rutaCancionEnReproduccion = null;
 
@@ -159,8 +210,20 @@ namespace KÆDA.Music.ViewModels
             }
         }
 
+        [RelayCommand]
+        private async Task ReproducirCancionAsync(Cancion cancion)
+        {
+            if (cancion is null)
+                return;
+
+            CancionSeleccionada = cancion;
+
+            await ReproducirAsync();
+        }
+
         public int CantidadCanciones => Canciones.Count;
         private string? rutaCancionEnReproduccion;
+        public bool EstaArrastrandoProgreso { get; private set; }
     }
 
 }

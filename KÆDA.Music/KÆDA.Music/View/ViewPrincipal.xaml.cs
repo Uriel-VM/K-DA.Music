@@ -18,4 +18,23 @@ public partial class ViewPrincipal : ContentPage
         };
     }
 
+    //Metodos para la funcionalidad de la barra de progreso
+    private void BarraProgreso_DragStarted(
+    object sender, EventArgs e)
+    {
+        if (BindingContext is MainViewModel vm)
+            vm.IniciarBusqueda();
+    }
+
+    private void BarraProgreso_DragCompleted(
+        object sender, EventArgs e)
+    {
+        if (BindingContext is MainViewModel vm &&
+            sender is Slider slider)
+        {
+            vm.FinalizarBusqueda(slider.Value);
+        }
+    }
+
+    //
 }
