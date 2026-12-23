@@ -17,6 +17,8 @@ namespace KÆDA.Music.Models
         public string? RutaPortada { get; set; }
 
         public TimeSpan Duracion { get; set; }
+
+        public List<string> RutasAlternativas { get; set; } = new();
     }
 
 }

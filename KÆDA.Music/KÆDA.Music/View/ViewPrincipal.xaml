@@ -221,13 +221,26 @@
                 DragStarted="BarraProgreso_DragStarted"
                 DragCompleted="BarraProgreso_DragCompleted"/>
 
-            <Button
-                Text="Pausa/Repreducir"
+            <HorizontalStackLayout
                 Grid.Row="0"
                 Grid.RowSpan="2"
                 Grid.Column="2"
-                Command="{Binding AlternarReproduccionCommand}"
-                WidthRequest="140"/>
+                VerticalOptions="Center"
+                Spacing="5">
+
+                <Button
+                    Text="Anterior"
+                    Command="{Binding AnteriorCommand}"/>
+
+                <Button
+                    Text="Pausa/Reproducir"
+                    Command="{Binding AlternarReproduccionCommand}"/>
+
+                <Button
+                    Text="Siguiente"
+                    Command="{Binding SiguienteCommand}"/>
+
+            </HorizontalStackLayout>
 
             <Button
                 Text="Cola de reproduccion"
@@ -237,6 +250,117 @@
                 WidthRequest="140"/>
 
         </Grid>
+
+
+        <!-- Aviso de error de reproducción -->
+        <Grid
+            Grid.RowSpan="3"
+            Grid.Column="0"
+            IsVisible="{Binding MostrarAvisoReproduccion}"
+            BackgroundColor="#99000000"
+            Padding="25"
+            ZIndex="10">
+
+            <Border
+                BackgroundColor="#292020"
+                Stroke="#8B3939"
+                StrokeThickness="1"
+                Padding="22"
+                MaximumWidthRequest="430"
+                VerticalOptions="Center"
+                HorizontalOptions="Center">
+
+                <Border.StrokeShape>
+                    
+                    <RoundRectangle CornerRadius="15"/>
+                    
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="14">
+
+                    <Label                        
+                        Text="No se pudo reproducir"
+                        FontSize="21"
+                        FontAttributes="Bold"
+                        TextColor="White"
+                        IsVisible="{Binding MostrarErrorReproduccion}"/>
+
+                    <Label
+                        Text="{Binding CancionSeleccionada.Nombre}"
+                        FontSize="16"
+                        TextColor="#E6B7A5"
+                        IsVisible="{Binding MostrarErrorReproduccion}"/>
+
+                    <Label
+                        Text="{Binding FormatoError, StringFormat='Formato: {0}'}"
+                        TextColor="#D69A79"
+                        IsVisible="{Binding MostrarErrorReproduccion}"/>
+
+                    <Label
+                        Text="{Binding MensajeErrorReproduccion}"
+                        FontSize="13"
+                        TextColor="White"
+                        LineBreakMode="WordWrap"
+                        IsVisible="{Binding MostrarErrorReproduccion}"/>
+
+                    <Label
+                        Text="Se encontró otra versión de esta canción."
+                        TextColor="#D8C4B5"
+                        FontSize="13"
+                        IsVisible="{Binding MostrarErrorReproduccion}"/>
+
+                    <Button
+                        Text="Reproducir otra versión"
+                        IsVisible="{Binding TieneAlternativas}"
+                        BackgroundColor="#9B3838"
+                        TextColor="White"
+                        Command="{Binding ReproducirAlternativaCommand}"/>
+
+                    <Label
+                        Text="¿Quieres utilizar este formato como preferido para esta canción?"
+                        IsVisible="{Binding MostrarPreguntaFormato}"
+                        TextColor="#E6B7A5"
+                        FontSize="14"/>
+
+                    <Label
+                        Text="{Binding FormatoPreferidoPropuesto, StringFormat='Formato recomendado: {0}'}"
+                        IsVisible="{Binding MostrarPreguntaFormato}"
+                        TextColor="#D69A79"/>
+
+                    <Button
+                        Text="Sí, utilizar este formato"
+                        IsVisible="{Binding MostrarPreguntaFormato}"
+                        BackgroundColor="#9B3838"
+                        TextColor="White"
+                        Command="{Binding AceptarFormatoPreferidoCommand}"/>
+
+                    <Button
+                        Text="No, mantener preferencia actual"
+                        IsVisible="{Binding MostrarPreguntaFormato}"
+                        BackgroundColor="#493333"
+                        TextColor="White"
+                        Command="{Binding RechazarFormatoPreferidoCommand}"/>
+
+                    <Button
+                        Text="Omitir canción"
+                        BackgroundColor="#493333"
+                        TextColor="White"
+                        Command="{Binding SiguienteCommand}"
+                        IsVisible="{Binding MostrarErrorReproduccion}"/>
+
+                    <Button
+                        Text="Cancelar"
+                        BackgroundColor="Transparent"
+                        TextColor="#D8C4B5"
+                        Command="{Binding CerrarErrorReproduccionCommand}"
+                        IsVisible="{Binding MostrarErrorReproduccion}"/>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+        </Grid>
+
 
     </Grid>
     

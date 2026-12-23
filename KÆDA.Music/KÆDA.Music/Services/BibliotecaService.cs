@@ -10,7 +10,8 @@ namespace KÆDA.Music.Services
 
     public class BibliotecaService
     {
-        private readonly HashSet<string> extensionesAudio = new()
+        private readonly HashSet<string> extensionesAudio = 
+            new(StringComparer.OrdinalIgnoreCase)
         {
             ".mp3",
             ".flac",
@@ -20,6 +21,18 @@ namespace KÆDA.Music.Services
             ".ogg",
             ".wma"
         };
+        private readonly Dictionary<string, int> prioridadFormatos =
+            new(StringComparer.OrdinalIgnoreCase)
+            {
+                { ".flac", 1 },
+                { ".wav", 2 },
+                { ".m4a", 3 },
+                { ".mp3", 4 },
+                { ".aac", 5 },
+                { ".ogg", 6 },
+                { ".wma", 7 }
+            };
+
 
         public ObservableCollection<CarpetaMusical> Carpetas { get; } = new();
 
@@ -60,6 +73,7 @@ namespace KÆDA.Music.Services
             return await Task.Run(() =>
             {
                 var canciones = new List<Cancion>();
+
                 var rutasRegistradas = new HashSet<string>(
                     StringComparer.OrdinalIgnoreCase);
 
@@ -83,7 +97,56 @@ namespace KÆDA.Music.Services
                     }
                 }
 
-                return canciones;
+                // Agrupar canciones por título, artista y álbum.
+                var cancionesAgrupadas = canciones
+                    .GroupBy(c => (
+                        Nombre: c.Nombre.Trim().ToUpperInvariant(),
+                        Artista: c.Artista.Trim().ToUpperInvariant(),
+                        Album: c.Album.Trim().ToUpperInvariant()
+                    ));
+
+                var cancionesFinales = new List<Cancion>();
+          
+                foreach (var grupo in cancionesAgrupadas)
+                {
+                    var versionesOrdenadas = grupo
+                        .OrderBy(c =>
+                        {
+                            string extension = Path.GetExtension(c.RutaArchivo);
+
+                            return prioridadFormatos.TryGetValue(
+                                extension, out int prioridad)
+                                ? prioridad
+                                : int.MaxValue;
+                        })
+                        .ThenBy(c => c.RutaArchivo)
+                        .ToList();
+
+                    var cancionPreferida = versionesOrdenadas.First();
+
+                    cancionPreferida.RutasAlternativas = versionesOrdenadas
+                        .Skip(1)
+                        .Select(c => c.RutaArchivo)
+                        .ToList();
+
+                    cancionesFinales.Add(cancionPreferida);
+
+                    //temporal
+                    System.Diagnostics.Debug.WriteLine(
+    $"Canción: {cancionPreferida.Nombre}");
+
+                    System.Diagnostics.Debug.WriteLine(
+                        $"Principal: {cancionPreferida.RutaArchivo}");
+
+                    foreach (var alternativa in cancionPreferida.RutasAlternativas)
+                    {
+                        System.Diagnostics.Debug.WriteLine(
+                            $"Alternativa: {alternativa}");
+                    }
+                    //
+                }
+
+                return cancionesFinales;
             });
         }
 
