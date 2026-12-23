@@ -32,7 +32,7 @@ namespace KÆDA.Music
             builder.Services.AddSingleton<MainViewModel>();
             builder.Services.AddSingleton<ReproductorService>();
             builder.Services.AddSingleton<ViewPrincipal>();
-
+            builder.Services.AddSingleton<ColaReproduccionService>();
 
             return builder.Build();
         }

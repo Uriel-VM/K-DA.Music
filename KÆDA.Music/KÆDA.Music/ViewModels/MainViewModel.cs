@@ -13,6 +13,9 @@ namespace KÆDA.Music.ViewModels
     public partial class MainViewModel : ObservableObject
     {
         [ObservableProperty]
+        private bool mostrarCola;
+
+        [ObservableProperty]
         private bool mostrarPreguntaFormato;
 
         [ObservableProperty]
@@ -48,9 +51,11 @@ namespace KÆDA.Music.ViewModels
         [ObservableProperty]
         private string estadoReproduccion = "Detenido";
 
+        public ObservableCollection<ElementoCola> Cola => colaService.Cola;
         public ObservableCollection<Cancion> Canciones { get; } = new();
         public ObservableCollection<CarpetaMusical> Carpetas { get; } = new();
 
+        private readonly ColaReproduccionService colaService;
         private readonly Dictionary<string, int> intentosAlternativosExitosos = new();
         private readonly Dictionary<string, string> formatosPreferidos = new();
         private readonly IDispatcherTimer temporizadorProgreso;
@@ -58,6 +63,7 @@ namespace KÆDA.Music.ViewModels
         private readonly SelectorCarpetaService selectorCarpetaService;
         private readonly ReproductorService reproductorService;
 
+        private bool procesandoFinReproduccion;
         public int CantidadCanciones => Canciones.Count;
         private string? rutaCancionEnReproduccion;
         public bool EstaArrastrandoProgreso { get; private set; }
@@ -89,11 +95,15 @@ namespace KÆDA.Music.ViewModels
         public MainViewModel(
             BibliotecaService bibliotecaService,
             SelectorCarpetaService selectorCarpetaService,
-            ReproductorService reproductorService)
+            ReproductorService reproductorService,
+            ColaReproduccionService colaService)
         {
             this.bibliotecaService = bibliotecaService;
             this.selectorCarpetaService = selectorCarpetaService;
             this.reproductorService = reproductorService;
+            this.colaService = colaService;
+            this.reproductorService.ReproduccionTerminada += 
+                AlTerminarReproduccion;
 
             AgregarCarpetaCommand = new Command(async () =>
                 await AgregarCarpetaAsync());
@@ -113,24 +123,46 @@ namespace KÆDA.Music.ViewModels
             };
         }
 
+        private void AlTerminarReproduccion(object? sender, EventArgs e)
+        {
+            MainThread.BeginInvokeOnMainThread(async () =>
+            {
+                if (procesandoFinReproduccion)
+                    return;
+
+                procesandoFinReproduccion = true;
+
+                try
+                {
+                    EstaReproduciendo = false;
+
+                    if (colaService.Cola.Count > 0)
+                    {
+                        await SiguienteAsync();
+                    }
+                    else
+                    {
+                        temporizadorProgreso.Stop();
+                        Progreso = Duracion;
+                        EstadoReproduccion = "Finalizado";
+                    }
+                }
+                finally
+                {
+                    procesandoFinReproduccion = false;
+                }
+            });
+        }
+
         public async Task ActualizarBibliotecaAsync()
         {
             var canciones = await bibliotecaService.ObtenerCancionesAsync();
-
-            //temporal 
-            foreach (var cancion in canciones)
-            {
-                System.Diagnostics.Debug.WriteLine(
-                    $"Título: {cancion.Nombre} | " +
-                    $"Artista: {cancion.Artista} | " +
-                    $"Ruta: {cancion.RutaArchivo}");
-            } //
 
             Canciones.Clear();
 
             foreach (var cancion in canciones)
                 Canciones.Add(cancion);
-
+            
             OnPropertyChanged(nameof(CantidadCanciones));
         }
 
@@ -335,13 +367,27 @@ namespace KÆDA.Music.ViewModels
                 ? CancionSeleccionada
                 : CancionActual ?? CancionSeleccionada;
 
-            int indiceActual = Canciones.IndexOf(referencia!);
+            Cancion? siguiente;
 
-            int siguiente = indiceActual < 0
-                ? 0
-                : (indiceActual + 1) % Canciones.Count;
+            if (colaService.Cola.Count > 0)
+            {
+                siguiente = colaService.ObtenerSiguiente();
+            }
+            else
+            {
+                int indiceActual = Canciones.IndexOf(referencia!);
 
-            CancionSeleccionada = Canciones[siguiente];
+                int siguienteIndice = indiceActual < 0
+                    ? 0
+                    : (indiceActual + 1) % Canciones.Count;
+
+                siguiente = Canciones[siguienteIndice];
+            }
+
+            if (siguiente is null)
+                return;
+
+            CancionSeleccionada = siguiente;
 
             MostrarErrorReproduccion = false;
 
@@ -482,6 +528,33 @@ namespace KÆDA.Music.ViewModels
                 intentosAlternativosExitosos.Remove(
                     CancionSeleccionada.RutaArchivo);
             }
+        }
+
+        [RelayCommand]
+        private void AgregarACola(Cancion cancion)
+        {
+            if (cancion is null)
+                return;
+
+            colaService.Agregar(cancion);
+        }
+
+        [RelayCommand]
+        private void EliminarDeCola(ElementoCola elemento)
+        {
+            colaService.Eliminar(elemento);
+        }
+
+        [RelayCommand]
+        private void LimpiarCola()
+        {
+            colaService.Limpiar();
+        }
+
+        [RelayCommand]
+        private void AlternarCola()
+        {
+            MostrarCola = !MostrarCola;
         }
 
     }

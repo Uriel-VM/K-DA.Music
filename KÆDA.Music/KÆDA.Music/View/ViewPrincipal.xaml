@@ -120,12 +120,14 @@
                         <Grid
                             Padding="12,8"
                             RowDefinitions="*"
-                            ColumnDefinitions="*,*,*">
+                            ColumnDefinitions="*,*,AUTO,AUTO">
  
                             <Grid.GestureRecognizers>
                                 <TapGestureRecognizer
                                     NumberOfTapsRequired="2"
-                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ReproducirCancionCommand}"
+                                    Command="{Binding Source={RelativeSource 
+                                    AncestorType={x:Type ContentPage}}, 
+                                    Path=BindingContext.ReproducirCancionCommand}"
                                     CommandParameter="{Binding .}"/>
                                 
                             </Grid.GestureRecognizers>
@@ -157,6 +159,20 @@
                                 FontSize="14"
                                 TextColor="Gray"/>
 
+                            <Button
+                                Grid.Row="0"
+                                Grid.Column="3"
+                                Text="+ Cola"
+                                FontSize="11"
+                                Padding="8,4"
+                                BackgroundColor="#493333"
+                                TextColor="White"
+                                Command="{Binding Source={RelativeSource 
+                                AncestorType={x:Type ContentPage}}, 
+                                Path=BindingContext.AgregarAColaCommand}"
+                                CommandParameter="{Binding .}"
+                                VerticalOptions="Center"/>
+
                         </Grid>
                         
                     </DataTemplate>
@@ -183,7 +199,7 @@
                 Grid.Column="0"
                 Source="{Binding CancionActual.RutaPortada}"
                 Aspect="AspectFit"/>
-            
+
             <VerticalStackLayout
                 Grid.Row="0"
                 Grid.Column="1"
@@ -247,7 +263,166 @@
                 Grid.Row="0"
                 Grid.RowSpan="2"
                 Grid.Column="3"
-                WidthRequest="140"/>
+                WidthRequest="140"
+                Command="{Binding AlternarColaCommand}"/>
+
+        </Grid>
+
+
+        <!-- Panel de cola de reproducción -->
+        <Grid
+            Grid.Row="0"
+            Grid.RowSpan="3"
+            Grid.Column="0"
+            IsVisible="{Binding MostrarCola}"
+            BackgroundColor="#99000000"
+            ZIndex="5">
+
+            <Border
+                BackgroundColor="#292020"
+                Stroke="#8B3939"
+                StrokeThickness="1"
+                HorizontalOptions="End"
+                VerticalOptions="Fill"
+                WidthRequest="380"
+                Padding="15">
+
+                <Border.StrokeShape>
+                    
+                    <RoundRectangle CornerRadius="15,0,0,15"/>
+                </Border.StrokeShape>
+                
+
+                <Grid 
+                    RowDefinitions="Auto,*,Auto"
+                    RowSpacing="12"
+                    ColumnDefinitions="*">
+
+                    <!-- Encabezado -->
+                    <Grid
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        RowDefinitions="*"
+                        ColumnDefinitions="*,Auto">
+
+                        <Label
+                            Text="Cola de reproducción"
+                            FontSize="20"
+                            FontAttributes="Bold"
+                            TextColor="White"
+                            VerticalOptions="Center"/>
+
+                        <Button
+                            Grid.Column="1"
+                            Text="Cerrar"
+                            Command="{Binding AlternarColaCommand}"
+                            BackgroundColor="#493333"
+                            TextColor="White"/>
+
+                    </Grid>
+
+                    <!-- Canciones pendientes -->
+                    <CollectionView
+                        Grid.Row="1"
+                        ItemsSource="{Binding Cola}"
+                        SelectionMode="None">
+
+                        <CollectionView.EmptyView>
+                            <VerticalStackLayout
+                                VerticalOptions="Center"
+                                HorizontalOptions="Center"
+                                Spacing="8">
+
+                                <Label
+                                    Text="Tu cola está vacía"
+                                    FontSize="17"
+                                    TextColor="#E6B7A5"
+                                    HorizontalOptions="Center"/>
+
+                                <Label
+                                    Text="Agrega canciones para reproducirlas después."
+                                    FontSize="12"
+                                    TextColor="Gray"
+                                    HorizontalTextAlignment="Center"/>
+
+                            </VerticalStackLayout>
+                            
+                        </CollectionView.EmptyView>
+
+                        <CollectionView.ItemTemplate>
+                            
+                            <DataTemplate>
+
+                                <Grid
+                                    Padding="5"
+                                    ColumnDefinitions="30,45,*,Auto"
+                                    ColumnSpacing="8">
+
+                                    <Label
+                                        Text="{Binding Posicion}"
+                                        Grid.Column="0"
+                                        VerticalOptions="Center"
+                                        HorizontalOptions="Center"
+                                        TextColor="#D69A79"/>
+
+                                    <Image
+                                        Grid.Column="1"
+                                        Source="{Binding Cancion.RutaPortada}"
+                                        WidthRequest="40"
+                                        HeightRequest="40"
+                                        Aspect="AspectFill"
+                                        VerticalOptions="Center"/>
+
+                                    <VerticalStackLayout
+                                        Grid.Column="2"
+                                        VerticalOptions="Center"
+                                        Spacing="2">
+
+                                        <Label
+                                            Text="{Binding Cancion.Nombre}"
+                                            TextColor="White"
+                                            FontSize="13"
+                                            LineBreakMode="TailTruncation"/>
+
+                                        <Label
+                                            Text="{Binding Cancion.Artista}"
+                                            TextColor="Gray"
+                                            FontSize="11"
+                                            LineBreakMode="TailTruncation"/>
+
+                                    </VerticalStackLayout>
+
+                                    <Button
+                                        Grid.Column="3"
+                                        Text="X"
+                                        WidthRequest="35"
+                                        HeightRequest="35"
+                                        Padding="0"
+                                        BackgroundColor="#493333"
+                                        TextColor="White"
+                                        Command="{Binding Source={RelativeSource AncestorType=
+                                        {x:Type ContentPage}}, 
+                                        Path=BindingContext.EliminarDeColaCommand}"
+                                        CommandParameter="{Binding .}"/>
+
+                                </Grid>
+
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+
+                    </CollectionView>
+
+                    <!-- Acciones inferiores -->
+                    <Button
+                        Grid.Row="2"
+                        Text="Limpiar cola"
+                        BackgroundColor="#8B3939"
+                        TextColor="White"
+                        Command="{Binding LimpiarColaCommand}"/>
+
+                </Grid>
+
+            </Border>
 
         </Grid>
 

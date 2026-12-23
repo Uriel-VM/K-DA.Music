@@ -9,6 +9,8 @@ namespace KÆDA.Music.Services
     public class ReproductorService
     {
         private readonly IAudioManager audioManager;
+
+        public event EventHandler? ReproduccionTerminada;
         private IAudioPlayer? reproductor;
 
         public ReproductorService(IAudioManager audioManager)
@@ -36,6 +38,8 @@ namespace KÆDA.Music.Services
             reproductor =
                 await audioManager.CreatePlayerFromFileAsync(ruta);
 
+            reproductor.PlaybackEnded += AlTerminarReproduccion;
+
             reproductor.Play();
         }
 
@@ -62,11 +66,18 @@ namespace KÆDA.Music.Services
             if (reproductor is null)
                 return;
 
+            reproductor.PlaybackEnded -= AlTerminarReproduccion;
+
             reproductor.Stop();
             reproductor.Dispose();
             reproductor = null;
         }
 
-      }
+        private void AlTerminarReproduccion(object? sender, EventArgs e)
+        {
+            ReproduccionTerminada?.Invoke(this, EventArgs.Empty);
+        }
+
+    }
 
     }
